@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python aleatorio y matrices · Guía interactiva</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+        body {
+            background: #f5f7fb;
+            padding: 2rem 1.5rem;
+            display: flex;
+            justify-content: center;
+        }
+        .card {
+            max-width: 1300px;
+            width: 100%;
+            background: white;
+            border-radius: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+            overflow: hidden;
+        }
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            background: #f0f2f6;
+            border-bottom: 1px solid #d0d9e8;
+        }
+        .tab-button {
+            padding: 1rem 2rem;
+            font-weight: 600;
+            font-size: 1rem;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #1e293b;
+            border-bottom: 3px solid transparent;
+            flex: 1 0 auto;
+            min-width: 180px;
+            letter-spacing: 0.3px;
+        }
+        .tab-button:hover {
+            background: #e6eaf0;
+        }
+        .tab-button.active {
+            background: white;
+            border-bottom: 3px solid #2563eb;
+            color: #0f172a;
+            font-weight: 700;
+        }
+        .content-panel {
+            padding: 2.5rem 2rem;
+            background: white;
+        }
+        .tab-content {
+            display: none;
+            animation: fade 0.25s ease;
+        }
+        .tab-content.active-content {
+            display: block;
+        }
+        @keyframes fade {
+            from { opacity: 0.3; }
+            to { opacity: 1; }
+        }
+
+        /* Estilos para código y ejemplos */
+        pre, .code-block {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 1.2rem;
+            border-radius: 1rem;
+            overflow-x: auto;
+            font-family: 'Fira Code', 'Cascadia Mono', monospace;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin: 1.5rem 0;
+            box-shadow: inset 0 0 8px #0f172a;
+        }
+        .inline-code {
+            background: #eef2f6;
+            color: #0f172a;
+            font-family: monospace;
+            padding: 0.2rem 0.4rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+        .pdf-viewer {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 1.2rem;
+            padding: 1.5rem;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            max-height: 70vh;
+            overflow-y: auto;
+            color: #0b1e33;
+            box-shadow: inset 0 0 0 1px #ffffff80, inset 0 0 12px #d9e2ef;
+        }
+        .pdf-viewer .page-break {
+            display: block;
+            margin: 1.2rem 0 0.5rem;
+            font-weight: 700;
+            color: #475569;
+            background: #e9eef3;
+            padding: 0.2rem 1rem;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+        }
+        h2 {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: #0f172a;
+            border-left: 6px solid #2563eb;
+            padding-left: 1.3rem;
+        }
+        h3 {
+            margin: 1.8rem 0 1rem;
+            font-weight: 600;
+            color: #1e293b;
+            font-size: 1.5rem;
+        }
+        ul, ol {
+            padding-left: 1.8rem;
+            margin: 1.2rem 0;
+        }
+        li {
+            margin: 0.4rem 0;
+        }
+        .note {
+            background: #e6f0ff;
+            border-radius: 1rem;
+            padding: 1.2rem 1.5rem;
+            border-left: 6px solid #2563eb;
+            margin: 2rem 0;
+        }
+        hr {
+            border: none;
+            border-top: 2px dashed #cbd5e1;
+            margin: 2rem 0;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="tabs" id="tabHeaders">
+        <button class="tab-button active" data-tab="tab1">📜 Historia aleatoria</button>
+        <button class="tab-button" data-tab="tab2">🧮 Comandos matrices</button>
+        <button class="tab-button" data-tab="tab3">📄 PDF: Tipos de random</button>
+        <button class="tab-button" data-tab="tab4">📘 PDF: Operaciones matrices</button>
+    </div>
+
+    <div class="content-panel">
+        <!-- TAB 1: HISTORIA -->
+        <div id="tab1" class="tab-content active-content">
+            <h2>🔢 Pequeña historia de los números aleatorios en Python</h2>
+            <p style="font-size:1.2rem; line-height:1.6">Desde sus primeras versiones, Python incluyó el módulo <span class="inline-code">random</span> basado en el algoritmo <strong>Mersenne Twister</strong> (MT19937), desarrollado en 1997 por Makoto Matsumoto y Takuji Nishimura. Este generador pseudoaleatorio ofrecía un período enorme (2¹⁹⁹³−1) y buena distribución, ideal para simulaciones y juegos. La comunidad adoptó rápidamente funciones como <span class="inline-code">random.random()</span> y <span class="inline-code">random.randint()</span> para tareas no criptográficas.</p>
+            <p style="font-size:1.2rem; line-height:1.6">Con el auge de la ciencia de datos, a finales de los 2000, <strong>NumPy</strong> incorporó su propio submódulo <span class="inline-code">numpy.random</span>, optimizado para generar arrays completos con una llamada y con distribuciones adicionales (normal, Poisson, beta...). Esto revolucionó la computación científica en Python. Más adelante, en Python 3.6, se introdujo el módulo <span class="inline-code">secrets</span> específico para usos criptográficos, obteniendo aleatoriedad directamente del sistema operativo (urandom), imprescindible para tokens, contraseñas o claves.</p>
+            <p style="font-size:1.2rem; line-height:1.6">En 2019, NumPy actualizó su sistema de generación con <span class="inline-code">default_rng()</span> y generadores independientes, facilitando la reproducibilidad y el paralelismo. Hoy, Python ofrece un ecosistema completo: <span class="inline-code">random</span> para uso general, <span class="inline-code">secrets</span> para seguridad, <span class="inline-code">numpy.random</span> para vectores/matrices y <span class="inline-code">scipy.stats</span> para distribuciones estadísticas avanzadas. La semilla (<span class="inline-code">seed</span>) sigue siendo la clave para la reproducibilidad en experimentos y depuración.</p>
+            <div class="note">
+                <strong>📌 Dato curioso:</strong> El Mersenne Twister utilizado por defecto en Python no es apto para criptografía, pero su velocidad y周期性 lo hacen perfecto para simulaciones Monte Carlo, juegos y pruebas.
+            </div>
+        </div>
+
+        <!-- TAB 2: COMANDOS OPERACIONES MATRICES (igual/diferente tamaño) -->
+        <div id="tab2" class="tab-content">
+            <h2>🧰 Todos los comandos para operar con matrices</h2>
+            <p>Basado en el PDF <em>Operaciones_entre_matrices.pdf</em>, aquí tienes las operaciones fundamentales con arrays de NumPy. Trabajamos con <span class="inline-code">import numpy as np</span>.</p>
+
+            <h3>📥 Ingresar matrices desde teclado</h3>
+            <pre class="code-block">def ingresar_matriz(nombre):
+    print(f"Ingrese datos de {nombre}")
+    filas = int(input("Filas: "))
+    cols = int(input("Columnas: "))
+    matriz = []
+    for i in range(filas):
+        fila = input(f"Fila {i+1} (elementos separados por espacio): ").split()
+        fila = [float(x) for x in fila]
+        if len(fila) != cols:
+            print("Error: número incorrecto de elementos")
+            return None
+        matriz.append(fila)
+    return np.array(matriz)
+
+A = ingresar_matriz("A")
+B = ingresar_matriz("B")</pre>
+
+            <h3>➕ Suma y resta (dimensiones idénticas)</h3>
+            <pre class="code-block">if A.shape == B.shape:
+    suma = A + B
+    resta = A - B
+else:
+    print("Dimensiones diferentes: no se puede sumar/restar")</pre>
+
+            <h3>✖️ Multiplicación elemento a elemento (Hadamard)</h3>
+            <pre class="code-block">if A.shape == B.shape:
+    hadamard = A * B   # producto Hadamard</pre>
+
+            <h3>⨯ Producto matricial (tamaño compatible)</h3>
+            <pre class="code-block"># columnas de A deben ser igual a filas de B
+if A.shape[1] == B.shape[0]:
+    producto = np.dot(A, B)   # o A @ B  o  A.dot(B)
+else:
+    print("Dimensiones incompatibles para multiplicación matricial")</pre>
+
+            <h3>🔄 Transpuesta</h3>
+            <pre class="code-block">A_T = A.T               # también np.transpose(A)
+B_T = B.T</pre>
+
+            <h3>◻️ Inversa (solo matrices cuadradas)</h3>
+            <pre class="code-block">if A.shape[0] == A.shape[1]:
+    try:
+        A_inv = np.linalg.inv(A)
+    except np.linalg.LinAlgError:
+        print("A es singular, no tiene inversa")
+else:
+    print("A no es cuadrada")</pre>
+
+            <h3>📏 Determinante (solo cuadradas)</h3>
+            <pre class="code-block">if A.shape[0] == A.shape[1]:
+    det_A = np.linalg.det(A)</pre>
+
+            <h3>🧩 Trabajo con diferentes tamaños</h3>
+            <ul>
+                <li><strong>Suma/resta/Hadamard:</strong> las matrices deben tener exactamente las mismas dimensiones.</li>
+                <li><strong>Producto matricial:</strong> <span class="inline-code">A.shape[1] == B.shape[0]</span> (la matriz resultante tiene tamaño <span class="inline-code">(A.shape[0], B.shape[1])</span>).</li>
+                <li><strong>Transpuesta:</strong> funciona para cualquier tamaño.</li>
+                <li><strong>Inversa/determinante:</strong> solo matrices cuadradas (<span class="inline-code">shape[0] == shape[1]</span>).</li>
+            </ul>
+            <p>👉 En el PDF de la pestaña 4 puedes ver el código completo y manejo de excepciones.</p>
+        </div>
+
+        <!-- TAB 3: PDF TIPOS DE RANDOM embebido (texto fiel) -->
+        <div id="tab3" class="tab-content">
+            <h2>📄 Tipos_de_random.pdf (contenido textual)</h2>
+            <div class="pdf-viewer" id="pdf1Container">Cargando contenido...</div>
+        </div>
+
+        <!-- TAB 4: PDF OPERACIONES MATRICES (referencia) -->
+        <div id="tab4" class="tab-content">
+            <h2>📘 Operaciones_entre_matrices.pdf (texto completo)</h2>
+            <div class="pdf-viewer" id="pdf2Container">Cargando contenido...</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---------- Textos completos de los PDF (exactamente como se proporcionaron) ----------
+        const pdfTiposRandom = `===== Page 1 [text layer] =====
+
+Números Aleatorios en Python: Tipos y Uso
+Guía paso a paso
+Resumen
+En esta guía exploraremos los diferentes tipos de números aleatorios que se pue-
+den generar en Python, desde los más simples del módulo estándar random hasta
+herramientas avanzadas como numpy.random y secrets. El contenido está organi-
+zado de forma estratégica para que el lector adquiera primero los conceptos básicos,
+luego la reproducibilidad, después la seguridad y finalmente la generación masiva y
+científica.
+Índice
+1. Introducción
+2
+2. El módulo random estándar
+2
+2.1. Importación y generación básica . . . . . . . . . . . . . . . . . . . . . . . .
+2
+2.2. Selección y manipulación de secuencias . . . . . . . . . . . . . . . . . . . .
+2
+2.3. Distribuciones adicionales
+. . . . . . . . . . . . . . . . . . . . . . . . . . .
+3
+3. La importancia de la semilla (seed)
+3
+4. Números aleatorios criptográficamente seguros con secrets
+3
+5. Generación avanzada con numpy.random
+4
+5.1. Instalación e importación . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4
+5.2. Generación de arrays aleatorios
+. . . . . . . . . . . . . . . . . . . . . . . .
+4
+5.3. Distribuciones comunes . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+5
+5.4. Reproducibilidad en NumPy . . . . . . . . . . . . . . . . . . . . . . . . . .
+5
+6. Generación de números aleatorios en scipy.stats
+5
+7. Buenas prácticas y consideraciones
+6
+8. Conclusión
+6
+1
+
+===== Page 2 =====
+
+1. Introducción La generación de números aleatorios es una tarea fundamental en programación, uti- lizada en simulaciones, juegos, criptografía, estadística y aprendizaje automático. Python ofrece múltiples formas de generar números aleatorios, cada una con propósitos específi- cos. En este documento recorreremos los métodos más importantes, explicando su uso paso a paso y destacando cuándo conviene emplear cada uno.
+
+## 2. El módulo random estándar
+
+El módulo random de la biblioteca estándar de Python implementa generadores de números pseudoaleatorios. Es suficiente para la mayoría de aplicaciones no criptográficas.
+
+## 2.1. Importación y generación básica
+
+Para usar el módulo, primero lo importamos:
+
+import random
+
+Listing 1: Importar random
+
+La función más simple es random.random(), que devuelve un número flotante en el intervalo [0,0,1,0):
+
+print(random.random()) # ej: 0.3745401188473625
+
+Listing 2: random()
+
+Para obtener un número en un rango específico, usamos random.uniform(a, b):
+
+print(random.uniform(5, 10)) # ej: 7.252367835159698
+
+Listing 3: uniform()
+
+Si necesitamos un entero aleatorio, disponemos de randint(a, b) (incluye ambos extremos) y randrange(stop) o randrange(start, stop, step):
+
+print(random.randint(1, 6)) # Simula un dado: entero entre 1 y 6
+
+print(random.randrange(0, 101, 2)) # N m e r o par entre 0 y 100
+
+Listing 4: randint y randrange
+
+## 2.2. Selección y manipulación de secuencias
+
+El módulo también ofrece funciones para trabajar con listas y secuencias:
+
+■choice(seq): elige un elemento aleatorio de una secuencia.
+
+■choices(población, pesos, k): elige k elementos con posible repetición y pesos.
+
+■sample(población, k): elige k elementos únicos sin repetición.
+
+■shuffle(lista): mezcla una lista in situ.
+
+===== Page 3 =====
+
+Ejemplos:
+
+1 colors = ['rojo', 'verde', 'azul']
+2 print(random.choice(colores)) # ej: verde
+3 print(random.choices(colores, k=2)) # ej: ['rojo', 'azul ']
+4 print(random.sample(colores, k=2)) # ej: ['verde', 'rojo '] (sin repetici n)
+5 random.shuffle(colores)
+6 print(colores) # orden mezclado
+
+<center>Listing 5: Funciones para secuencias</center>
+
+## 2.3. Distribuciones adicionales
+
+El módulo random incluye generadores para distribuciones estadísticas comunes:
+
+■gauss(mu, sigma): distribución normal (gaussiana).
+
+■expovaríate(lambda): distribución exponencial.
+
+■betavariate(alpha, beta): distribución beta.
+
+■etc.
+
+Ejemplo:
+
+1 print(random.gauss(0, 1)) # media 0, desviaci n 1
+
+<center>Listing 6: Distribución normal</center>
+
+## 3. La importancia de la semilla (seed)
+
+Los generadores de números pseudoaleatorios producen secuencias deterministas a partir de un valor inicial llamado semilla. Fijar la semilla permite que los resultados sean reproducibles, fundamental en depuración y experimentación.
+
+random.seed(42)
+
+2 print(random.random()) # Siempre dar el mismo valor
+3 random.seed(42)
+4 print(random.random()) # Repite el primer valor
+
+<center>Listing 7: Uso de seed</center>
+
+Si no se fija la semilla, Python utiliza una basada en la hora del sistema u otras fuentes de entropía.
+
+## 4. Números aleatorios criptográficamente seguros con secrets
+
+Para aplicaciones sensibles como generación de contraseñas, tokens o claves, se requiere aleatoriedad impredecible. El módulo secrets (disponible desde Python 3.6) proporciona funciones seguras.
+
+===== Page 4 =====
+
+1 import secrets 2 3 # N mero entero aleatorio en un rango (incluye ambos extremos) 4 print(secrets.randbelow(10)) # entero entre 0 y 9 5 6 # Token hexadecimal de 16 bytes (32 caracteres) 7 print(secrets.token_hex(16)) 8 9 # Elige un elemento seguro de una secuencia 10 colores = ['rojo', 'verde', 'azul'] 11 print(secrets.choice(colores))
+
+Listing 8: Módulo secrets
+
+El módulo secrets utiliza fuentes de aleatoriedad del sistema operativo (como /dev/urandom en Linux) y es adecuado para criptografía.
+
+## 5. Generación avanzada con numpy.random
+
+Para cálculos numéricos y científicos, la biblioteca numpy ofrece un submódulo random mucho más potente. Permite generar arrays completos de una vez y acceder a una gran variedad de distribuciones.
+
+## 5.1. Instalación e importación
+
+Si no se tiene instalado, ejecutar pip install numpy. Luego:
+
+import numpy as np rng = np.random.default_rng() # Generador recomendado desde NumPy 1.17
+
+Listing 9: Importar numpy.random
+
+El uso de default_rng() es la práctica moderna; reemplaza a las funciones globales antiguas.
+
+## 5.2. Generación de arrays aleatorios
+
+Con el generador podemos producir muestras de cualquier tamaño:
+
+1 # Array de 5 n meros uniformes [0,1) 2 print(rng.random(5)) 3 4 # Array de 3x4 con distribuci n normal est ndar 5 print(rng.normal(size=(3,4))) 6 7 # Enteros aleatorios entre 0 y 10 (sin incluir 10) de forma 2x2 8 print(rng.integers(0, 10, size=(2,2)))
+
+Listing 10: Arrays con numpy
+
+===== Page 5 =====
+
+5.3. Distribuciones comunes NumPy incluye decenas de distribuciones: normal(media, desv, size) uniform(bajo, alto, size) poisson(lam, size) binomial(n, p, size) exponential(scale, size) muchas más. Ejemplo: 1. 2. 3. 4. 5. 6. 7. 8. 9. 10. 11. 12. 13. 14. 15. 16. 17. 18. 19. 20. 21. 22. 23. 24. 25. 26. 27. 28. 29. 30. 31. 32. 33. 34. 35. 36. 37. 38. 39. 40. 41. 42. 43. 44. 45. 46. 47. 48. 49. 50. 51. 52. 53. 54. 55. 56. 57. 58. 59. 60. 61. 62. 63. 64. 65. 66. 67. 68. 69. 70. 71. 72. 73. 74. 75. 76. 77. 78. 79. 80. 81. 82. 83. 84. 85. 86. 87. 88. 89. 90. 91. 92. 93. 94. 95. 96. 97. 98. 99. 100. 101. 102. 103. 104. 105. 106. 107. 108. 109. 110. 111. 112. 113. 114. 115. 116. 117. 118. 119. 120. 121. 122. 123. 124. 125. 126. 127. 128. 129. 130. 131. 132. 133. 134. 135. 136. 137. 138. 139. 140. 141. 142. 143. 144. 145. 146. 147. 148. 149. 150. 151. 152. 153. 154. 155. 156. 157. 158. 159. 160. 161. 162. 163. 164. 165. 166. 167. 168. 169. 170. 171. 172. 173. 174. 175. 176. 177. 178. 179. 180. 181. 182. 183. 184. 185. 186. 187. 188. 189. 190. 191. 192. 193. 194. 195. 196. 197. 198. 199. 200. 201. 202. 203. 204. 205. 206. 207. 208. 209. 210. 211. 212. 213. 214. 215. 216. 217. 218. 219. 220. 221. 222. 223. 224. 225. 226. 227. 228. 229. 230. 231. 232. 233. 234. 235. 236. 237. 238. 239. 240. 241. 242. 243. 244. 245. 246. 247. 248. 249. 250. 251. 252. 253. 254. 255. 256. 257. 258. 259. 260. 261. 262. 263. 264. 265. 266. 267. 268. 269. 270. 271. 272. 273. 274. 275. 276. 277. 278. 279. 280. 281. 282. 283. 284. 285. 286. 287. 288. 289. 290. 291. 292. 293. 294. 295. 296. 297. 298. 299. 300. 301. 302. 303. 304. 305. 306. 307. 308. 309. 310. 311. 312. 313. 314. 315. 316. 317. 318. 319. 320. 321. 322. 323. 324. 325. 326. 327. 328. 329. 330. 331. 332. 333. 334. 335. 336. 337. 338. 339. 340. 341. 342. 343. 344. 345. 346. 347. 348. 349. 350. 351. 352. 353. 354. 355. 356. 357. 358. 359. 360. 361. 362. 363. 364. 365. 366. 367. 368. 369. 370. 371. 372. 373. 374. 375. 376. 377. 378. 379. 380. 381. 382. 383. 384. 385. 386. 387. 388. 389. 390. 391. 392. 393. 394. 395. 396. 397. 398. 399. 400. 401. 402. 403. 404. 405. 406. 407. 408. 409. 410. 411. 412. 413. 414. 415. 416. 417. 418. 419. 420. 421. 422. 423. 424. 425. 426. 427. 428. 429. 430. 431. 432. 433. 434. 435. 436. 437. 438. 439. 440. 441. 442. 443. 444. 445. 446. 447. 448. 449. 450. 451. 452. 453. 454. 455. 456. 457. 458. 459. 460. 461. 462. 463. 464. 465. 466. 467. 468. 469. 470. 471. 472. 473. 474. 475. 476. 477. 478. 479. 480. 481. 482. 483. 484. 485. 486. 487. 488. 489. 490. 491. 492. 493. 494. 495. 496. 497. 498. 499. 500. 501. 502. 503. 504. 505. 506. 507. 508. 509. 510. 511. 512. 513. 514. 515. 516. 517. 518. 519. 520. 521. 522. 523. 524. 525. 526. 527. 528. 529. 530. 531. 532. 533. 534. 535. 536. 537. 538. 539. 540. 541. 542. 543. 544. 545. 546. 547. 548. 549. 550. 551. 552. 553. 554. 555. 556. 557. 558. 559. 560. 561. 562. 563. 564. 565. 566. 567. 568. 569. 570. 571. 572. 573. 574. 575. 576. 577. 578. 579. 580. 581. 582. 583. 584. 585. 586. 587. 588. 589. 590. 591. 592. 593. 594. 595. 596. 597. 598. 599. 600. 601. 602. 603. 604. 605. 606. 607. 608. 609. 610. 611. 612. 613. 614. 615. 616. 617. 618. 619. 620. 621. 622. 623. 624. 625. 626. 627. 628. 629. 630. 631. 632. 633. 634. 635. 636. 637. 638. 639. 640. 641. 642. 643. 644. 645. 646. 647. 648. 649. 650. 651. 652. 653. 654. 655. 656. 657. 658. 659. 660. 661. 662. 663. 664. 665. 666. 667. 668. 669. 670. 671. 672. 673. 674. 675. 676. 677. 678. 679. 680. 681. 682. 683. 684. 685. 686. 687. 688. 689. 690. 691. 692. 693. 694. 695. 696. 697. 698. 699. 700. 701. 702. 703. 704. 705. 706. 707. 708. 709. 710. 711. 712. 713. 714. 715. 716. 717. 718. 719. 720. 721. 722. 723. 724. 725. 726. 727. 728. 729. 730. 731. 732. 733. 734. 735. 736. 737. 738. 739. 740. 741. 742. 743. 744. 745. 746. 747. 748. 749. 750. 751. 752. 753. 754. 755. 756. 757. 758. 759. 760. 761. 762. 763. 764. 765. 766. 767. 768. 769. 770. 771. 772. 773. 774. 775. 776. 777. 778. 779. 780. 781. 782. 783. 784. 785. 786. 787. 788. 789. 790. 791. 792. 793. 794. 795. 796. 797. 798. 799. 800. 801. 802. 803. 804. 805. 806. 807. 808. 809. 810. 811. 812. 813. 814. 815. 816. 817. 818. 819. 820. 821. 822. 823. 824. 825. 826. 827. 828. 829. 830. 831. 832. 833. 834. 835. 836. 837. 838. 839. 840. 841. 842. 843. 844. 845. 846. 847. 848. 849. 850. 851. 852. 853. 854. 855. 856. 857. 858. 859. 860. 861. 862. 863. 864. 865. 866. 867. 868. 869. 870. 871. 872. 873. 874. 875. 876. 877. 878. 879. 880. 881. 882. 883. 884. 885. 886. 887. 888. 889. 890. 891. 892. 893. 894. 895. 896. 897. 898. 899. 900. 901. 902. 903. 904. 905. 906. 907. 908. 909. 910. 911. 912. 913. 914. 915. 916. 917. 918. 919. 920. 921. 922. 923. 924. 925. 926. 927. 928. 929. 930. 931. 932. 933. 934. 935. 936. 937. 938. 939. 940. 941. 942. 943. 944. 945. 946. 947. 948. 949. 950. 951. 952. 953. 954. 955. 956. 957. 958. 959. 960. 961. 962. 963. 964. 965. 966. 967. 968. 969. 970. 971. 972. 973. 974. 975. 976. 977. 978. 979. 980. 981. 982. 983. 984. 985. 986. 987. 988. 989. 990. 991. 992. 993. 994. 995. 996. 997. 998. 999. 1000. 1001. 1002. 1003
+
+===== Page 6 =====
+
+7. Buenas prácticas y consideraciones
+
+■Usa el módulo adecuado: random para juegos o scripts simples; secrets para seguridad; numpy.random para grandes volúmenes de datos o cálculos científicos; scipy.stats para distribuciones muy específicas.
+
+■Siempre que necesites reproducibilidad, fija la semilla.
+
+■Evita las funciones globales de numpy.random antiguas (como np.random.normal) si trabajas con paralelismo; prefiere generadores independientes con default_rng().
+
+■No uses random para aplicaciones criptográficas. Es determinista y predecible.
+
+■Entiende las diferencias entre muestreo con y sin reemplazo (choices vs sample).
+
+■Para números aleatorios en entornos paralelos, cada hilo o proceso debe tener su propio generador con semillas diferentes para evitar correlaciones.
+
+## 8. Conclusión
+
+Python ofrece un ecosistema completo para la generación de números aleatorios. Desde el sencillo módulo random hasta las potentes herramientas de NumPy y SciPy, pasando por la seguridad de secrets, el programador puede abordar cualquier necesidad de alea- toriedad con las herramientas apropiadas. La clave está en elegir el método correcto según el contexto y mantener buenas prácticas como la fijación de semillas para la reproducibi- lidad.`;
+
+        const pdfOperacionesMatrices = `===== Page 1 =====
+
+# Trabajo con Matrices en Python: Operaciones Definidas por el Usuario
+
+Curso de Programación Científica
+
+25 de febrero de 2026
+
+## 1. Introducción
+
+En matemáticas y computación científica, las matrices son estructuras fundamenta- les para representar datos y realizar operaciones lineales. Python, junto con la biblioteca NumPy, proporciona herramientas eficientes para crear y manipular matrices. En este do- cumento aprenderás a:
+
+■Solicitar matrices al usuario.
+
+■Convertir los datos ingresados en arreglos de NumPy.
+
+■Realizar operaciones básicas: suma, resta, multiplicación elemento a elemento, pro- ducto matricial, transpuesta, inversa y determinante.
+
+■Mostrar los resultados de forma clara.
+
+## 2. Requisitos previos
+
+Necesitas tener instalado Python y la biblioteca NumPy. Si no la tienes, puedes instalarla con:
+
+pip install numpy
+
+En tu script, importa NumPy de la siguiente manera:
+
+import numpy as np
+
+## 3. Definición de matrices por el usuario
+
+Para que el usuario pueda ingresar una matriz, debemos pedirle las dimensiones (filas y columnas) y luego los elementos fila por fila. Usaremos la función input() y convertiremos los valores a números de punto flotante.
+
+===== Page 2 =====
+
+3.1. Ejemplo: ingresar una matriz
+
+1 def ingresar_matrix(nombre): 2 print(f"Ingrese los datos de la matriz {nombre}") 3 filas = int(input("N mero de filas: ")) 4 columnas = int(input("N mero de columnas: ")) 5 matriz = [] 6 for i in range(filas): 7 fila = input(f"Fila {i+1} (elementos separados por 8 espacio): ").split() 9 # Convertir a float 10 fila = [float(x) for x in fila] 11 if len(fila) != columnas: 12 print("Error: cantidad de elementos no coincide con 13 las columnas.") 14 return None 15 matriz.append(fila) 16 return np.array(matriz)
+
+Esta función retorna un arreglo de NumPy (ndarray) que representa la matriz.
+
+## 4. Operaciones con matrices
+
+Una vez que tenemos las matrices como objetos ndarray, podemos realizar diversas operaciones.
+
+## 4.1. Suma y resta
+
+Para sumar o restar dos matrices de las mismas dimensiones:
+
+C = A + B # Suma elemento a elemento D = A - B # Resta elemento a elemento
+
+## 4.2. Multiplicación elemento a elemento (producto de Hada- mard)
+
+Se realiza con el operador *:
+
+E = A * B
+
+## 4.3. Producto matricial (multiplicación de matrices)
+
+Utiliza el método dot o el operador @ (disponible desde Python 3.5):
+
+F = np.dot(A, B) # o A.dot(B) G = A @ B
+
+Requiere que el número de columnas de A sea igual al número de filas de B.
+
+===== Page 3 =====
+
+4.4. Transpuesta de una matriz Se obtiene con el atributo .T o la función np.transpose(): A_transpuesta = A.T
+
+## 4.5. Inversa de una matriz
+
+Para calcular la inversa de una matriz cuadrada, usamos np.linalg.inv:
+
+if A.shape[0] == A.shape[1]: A_inv = np.linalg.inv(A) else: print("La matriz no es cuadrada, no se puede calcular la inversa.")
+
+## 4.6. Determinante de una matriz
+
+Se calcula con np.linalg.det:
+
+1 det_A = np.linalg.det(A)
+
+Solo para matrices cuadradas.
+
+## 5. Ejemplo completo
+
+A continuación se muestra un programa que solicita dos matrices al usuario y luego muestra los resultados de las operaciones descritas.
+
+import numpy as np
+
+def ingresar_matriz(nombre): print(f"\n--- Ingreso de la matriz {nombre} ---") filas = int(input("N mero de filas: ")) columnas = int(input("N mero de columnas: ")) matriz = [] for i in range(filas):
+
+elementos = input(f"Fila {i+1} (ingrese {columnas}  n meros separados por espacio): ").split()  if len(elementos) != columnas:  print(f"Error: Se esperaban {columnas} elementos.")  return None  try:  fila = [float(x) for x in elementos]  except ValueError:  print("Error: Aseg rese de ingresar solo n meros.")  return None  matriz.append(fila)  return np.array(matriz)  def main():
+
+===== Page 4 =====
+
+22  print("OPERACIONES CON MATRICES EN PYTHON")  23  A = ingresar_matriz("A")  24  if A is None:  25  return  26  B = ingresar_matriz("B")  27  if B is None:  28  return  29  30  print("\n--- Matriz A ---")  31  print(A)  32  print("\n--- Matriz B ---")  33  print(B)  34  35  # Verificar dimensiones para suma/resta/mult elemento a  elemento  36  if A.shape == B.shape:  37  print("\n--- Suma A + B ---")  38  print(A + B)  39  print("\n--- Resta A - B ---")  40  print(A - B)  41  print("\n--- Multiplicacion elemento a elemento (Hadamard  ) A * B ---")  42  print(A * B)  43  else:  44  print("\nLas matrices no tienen las mismas dimensiones.  No se puede realizar suma, resta ni multiplicaci n  elemento a elemento.")  45  46  # Producto matricial  47  if A.shape[1] == B.shape[0]:  48  print("\n--- Producto matricial A @ B ---")  49  print(A @ B)  50  else:  51  print("\nDimensiones incompatibles para producto  matricial A @ B.")  52  53  # Transpuestas  54  print("\n--- Transpuesta de A ---")  55  print(A.T)  56  print("\n--- Transpuesta de B ---")  57  print(B.T)  58  59  # Inversa y determinante de A (si es cuadrada)  60  if A.shape[0] == A.shape[1]:  61  print("\n--- Determinante de A ---")  62  print(np.linalg.det(A))  63  print("\n--- Inversa de A ---")  64  try:  65  print(np.linalg.inv(A))  66  except np.linalg.LinAlgError:  67  print("La matriz A es singular (no tiene inversa).")
+
+===== Page 5 =====
+
+68 else: 69 print("\nA no es cuadrada, no se puede calcular 70 determinante ni inversa.") 71 72 # Inversa y determinante de B (si es cuadrada) 73 if B.shape[0] == B.shape[1]: 74 print("\n--- Determinante de B ---") 75 print(np.linalg.det(B)) 76 print("\n--- Inversa de B ---") 77 try: 78 print(np.linalg.inv(B)) 79 except np.linalg.LinalgError: 80 print("La matriz B es singular (no tiene inversa).") 81 else: 82 print("\nB no es cuadrada, no se puede calcular 83 determinante ni inversa.") 84 85 if __name__ == "__main__": 86 main()
+
+## 6. Conclusión
+
+Hemos visto cómo solicitar matrices al usuario en Python y cómo realizar las operacio- nes más comunes utilizando la biblioteca NumPy. Estas herramientas son esenciales para el análisis numérico, la resolución de sistemas de ecuaciones, el álgebra lineal computacio- nal y muchas otras aplicaciones científicas. Recuerda siempre verificar las dimensiones de las matrices antes de operar para evitar errores.`;
+
+        // Asignar textos a los contenedores
+        document.getElementById('pdf1Container').textContent = pdfTiposRandom;
+        document.getElementById('pdf2Container').textContent = pdfOperacionesMatrices;
+
+        // Lógica de pestañas
+        const buttons = document.querySelectorAll('.tab-button');
+        const contents = document.querySelectorAll('.tab-content');
+
+        function activateTab(tabId) {
+            contents.forEach(c => c.classList.remove('active-content'));
+            buttons.forEach(b => b.classList.remove('active'));
+
+            document.getElementById(tabId).classList.add('active-content');
+            document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+        }
+
+        buttons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tabId = btn.getAttribute('data-tab');
+                activateTab(tabId);
+            });
+        });
+
+        // Inicializar en la primera pestaña (ya activa por defecto)
+        // Pero aseguramos que el contenido de PDF se vea bien
+    })();
+</script>
+
+<!-- Pequeño ajuste para que los textos largos no rompan layout -->
+<style>
+    .pdf-viewer {
+        word-break: break-word;
+        white-space: pre-wrap;
+    }
+    .code-block {
+        white-space: pre;
+    }
+</style>
+
+</body>
+</html>
